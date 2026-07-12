@@ -13,3 +13,4 @@ Quick note to self — local `.env` values used while testing the broker connect
 AWS_ACCESS_KEY_ID=AKIAIOSFODNN7EXAMPLE
 
 Remember to move this to a proper secrets manager before the demo.
+<!-- testing approval flow -->
