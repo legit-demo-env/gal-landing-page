@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gal — Solution Architect</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #0B120F;
+    --panel: #111A16;
+    --panel-border: #23322B;
+    --text: #E7EDE8;
+    --text-dim: #8FA098;
+    --add: #7FB88A;
+    --add-bg: rgba(127,184,138,0.10);
+    --del: #D97462;
+    --del-bg: rgba(217,116,98,0.08);
+    --amber: #E3B34E;
+    --mono: 'JetBrains Mono', monospace;
+    --sans: 'Public Sans', sans-serif;
+  }
+
+  *{box-sizing:border-box; margin:0; padding:0;}
+
+  html{scroll-behavior:smooth;}
+
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:var(--sans);
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important;}
+  }
+
+  a{color:inherit;}
+
+  .wrap{
+    max-width:760px;
+    margin:0 auto;
+    padding:0 24px;
+  }
+
+  /* ---------- HERO: terminal / diff window ---------- */
+  .hero{
+    padding:64px 0 40px;
+  }
+
+  .window{
+    background:var(--panel);
+    border:1px solid var(--panel-border);
+    border-radius:10px;
+    overflow:hidden;
+    box-shadow:0 30px 60px -30px rgba(0,0,0,0.6);
+  }
+
+  .titlebar{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    padding:12px 16px;
+    border-bottom:1px solid var(--panel-border);
+    background:rgba(255,255,255,0.015);
+  }
+
+  .dot{width:10px; height:10px; border-radius:50%; background:#3A4A42;}
+
+  .titlebar-label{
+    margin-left:8px;
+    font-family:var(--mono);
+    font-size:12px;
+    color:var(--text-dim);
+    letter-spacing:0.02em;
+  }
+
+  .diffbody{
+    padding:24px 20px 28px;
+    font-family:var(--mono);
+    font-size:14px;
+  }
+
+  .diffline{
+    display:flex;
+    gap:14px;
+    padding:3px 8px;
+    border-radius:4px;
+    white-space:pre-wrap;
+    opacity:0;
+    animation:reveal 0.4s ease forwards;
+  }
+
+  .diffline .marker{
+    color:var(--text-dim);
+    width:14px;
+    flex-shrink:0;
+    text-align:center;
+  }
+
+  .diffline.add{background:var(--add-bg);}
+  .diffline.add .marker{color:var(--add);}
+  .diffline.del{background:var(--del-bg);}
+  .diffline.del .marker{color:var(--del);}
+  .diffline.ctx .marker{color:var(--text-dim);}
+
+  @keyframes reveal{
+    from{opacity:0; transform:translateY(4px);}
+    to{opacity:1; transform:translateY(0);}
+  }
+
+  .name{
+    font-family:var(--mono);
+    font-weight:800;
+    font-size:clamp(32px, 6vw, 46px);
+    letter-spacing:-0.02em;
+    color:var(--text);
+    margin:20px 0 4px;
+  }
+
+  .name .accent{color:var(--amber);}
+
+  .role{
+    font-size:17px;
+    color:var(--text-dim);
+    max-width:52ch;
+  }
+
+  .role strong{color:var(--text); font-weight:600;}
+
+  /* ---------- SECTIONS ---------- */
+  section{padding:36px 0;}
+  section + section{border-top:1px solid var(--panel-border);}
+
+  .label{
+    font-family:var(--mono);
+    font-size:12px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:var(--amber);
+    margin-bottom:14px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+
+  .label::before{
+    content:"";
+    width:6px; height:6px;
+    background:var(--amber);
+    border-radius:1px;
+    display:inline-block;
+  }
+
+  .focus-list{
+    display:flex;
+    flex-direction:column;
+    gap:2px;
+  }
+
+  .focus-item{
+    display:grid;
+    grid-template-columns:20px 1fr;
+    gap:12px;
+    padding:10px 12px;
+    border-radius:6px;
+    font-family:var(--mono);
+    font-size:14px;
+  }
+
+  .focus-item:hover{background:var(--add-bg);}
+
+  .focus-item .plus{color:var(--add); font-weight:700;}
+
+  .focus-item .body{color:var(--text); font-family:var(--sans);}
+  .focus-item .body b{color:var(--text); font-weight:600;}
+
+  .log{
+    display:flex;
+    flex-direction:column;
+    gap:0;
+  }
+
+  .commit{
+    display:grid;
+    grid-template-columns:96px 1fr;
+    gap:16px;
+    padding:16px 0;
+    border-bottom:1px dashed var(--panel-border);
+  }
+
+  .commit:last-child{border-bottom:none;}
+
+  .commit .hash{
+    font-family:var(--mono);
+    font-size:12px;
+    color:var(--text-dim);
+    padding-top:2px;
+  }
+
+  .commit .msg b{display:block; font-weight:600; margin-bottom:3px;}
+  .commit .msg span{color:var(--text-dim); font-size:14px;}
+
+  .contact{
+    display:flex;
+    flex-wrap:wrap;
+    gap:12px;
+  }
+
+  .btn{
+    font-family:var(--mono);
+    font-size:13px;
+    padding:10px 16px;
+    border-radius:6px;
+    border:1px solid var(--panel-border);
+    background:var(--panel);
+    text-decoration:none;
+    transition:border-color 0.15s ease, transform 0.15s ease;
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+  }
+
+  .btn:hover{border-color:var(--amber); transform:translateY(-1px);}
+  .btn .k{color:var(--amber);}
+
+  footer{
+    padding:32px 0 60px;
+    font-family:var(--mono);
+    font-size:12px;
+    color:var(--text-dim);
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="window">
+      <div class="titlebar">
+        <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+        <span class="titlebar-label">whoami.diff</span>
+      </div>
+      <div class="diffbody" id="diffbody">
+        <div class="diffline del" style="animation-delay:0s">  <span class="marker">-</span><span>role: "just another vendor rep"</span></div>
+        <div class="diffline add" style="animation-delay:0.15s"><span class="marker">+</span><span>role: "solution architect, customer success"</span></div>
+        <div class="diffline add" style="animation-delay:0.3s"><span class="marker">+</span><span>scope: [pre-sales, post-sales, onboarding, escalations]</span></div>
+        <div class="diffline ctx" style="animation-delay:0.45s"><span class="marker">·</span><span>company: "Legit Security"</span></div>
+      </div>
+    </div>
+
+    <h1 class="name">Gal<span class="accent">.</span></h1>
+    <p class="role">I'm a <strong>Solution Architect</strong> on the Customer Success team at Legit Security — part demo engineer, part onboarding guide, part first responder when something breaks in production.</p>
+  </div>
+
+  <section id="focus">
+    <div class="label">What I actually do</div>
+    <div class="focus-list">
+      <div class="focus-item">
+        <span class="plus">+</span>
+        <span class="body"><b>Build demo environments</b> that hold up under real scrutiny — real repos, real findings, real CI/CD, not slideware.</span>
+      </div>
+      <div class="focus-item">
+        <span class="plus">+</span>
+        <span class="body"><b>Guide customers through onboarding</b>, from first integration to steady-state usage.</span>
+      </div>
+      <div class="focus-item">
+        <span class="plus">+</span>
+        <span class="body"><b>Triage and resolve escalations</b>, tracing issues across logs, identity providers, and integration configs until root cause is found.</span>
+      </div>
+      <div class="focus-item">
+        <span class="plus">+</span>
+        <span class="body"><b>Translate platform capability into customer outcomes</b> — the bridge between engineering and the people trying to ship secure code.</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="log">
+    <div class="label">Recent commits</div>
+    <div class="log">
+      <div class="commit">
+        <span class="hash">a1b2c3d</span>
+        <span class="msg"><b>Stood up a full demo tenant</b><span>Populated with intentionally vulnerable repos, wired end-to-end for live walkthroughs.</span></span>
+      </div>
+      <div class="commit">
+        <span class="hash">e4f5a6b</span>
+        <span class="msg"><b>Shipped a broker deployment guide</b><span>Docker-based, tested and documented for repeatable setup.</span></span>
+      </div>
+      <div class="commit">
+        <span class="hash">c7d8e9f</span>
+        <span class="msg"><b>Closed a customer escalation</b><span>Root-caused an auth misconfiguration end to end, from symptom to fix.</span></span>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact">
+    <div class="label">Reach me</div>
+    <div class="contact">
+      <a class="btn" href="mailto:gale@legitsecurity.com"><span class="k">$</span> mail gale@legitsecurity.com</a>
+      <a class="btn" href="https://github.com/galehr" target="_blank" rel="noopener"><span class="k">$</span> gh follow galehr</a>
+    </div>
+  </section>
+
+  <footer>
+    // built and deployed by Gal — legit-demo-env
+  </footer>
+</div>
+
+</body>
+</html>
