@@ -1,9 +1,17 @@
+from flask import Flask, request
 import sqlite3
 
-def get_user(username):
+app = Flask(__name__)
+
+@app.route("/user")
+def get_user():
+    username = request.args.get("username")
     conn = sqlite3.connect("app.db")
     cursor = conn.cursor()
-    # Vulnerable: user input concatenated directly into SQL query
+    # Vulnerable: unsanitized request input concatenated into SQL query
     query = "SELECT * FROM users WHERE username = '" + username + "'"
     cursor.execute(query)
-    return cursor.fetchone()
+    return str(cursor.fetchone())
+
+if __name__ == "__main__":
+    app.run()
